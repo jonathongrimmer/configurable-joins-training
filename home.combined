@@ -1,0 +1,282 @@
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <title></title>
+  </head>
+  <body>
+    <div class="cj-training-portal">
+      <header class="hero">
+      <h1>
+        Configurable Joins Coach
+      </h1>
+
+      <p>
+        Learn when to use a base join, a subquery, and how to spot one-to-many relationships.
+      </p>
+      </header>
+
+      <section class="lesson-grid">
+      <article class="lesson-card">
+      <h2>
+        Quick Rules
+      </h2>
+
+      <ul>
+        <li>
+          <strong>Base join:</strong> Best when one row should stay one row.
+        </li>
+        <li>
+          <strong>One-to-many:</strong> If related data can repeat, be careful.
+        </li>
+        <li>
+          <strong>Subquery:</strong> Use when you need counts, existence checks, latest records, or all related items.
+        </li>
+        <li>
+          <strong>Independent subquery:</strong> Rare. Usually use dependent first.
+        </li>
+      </ul>
+      </article>
+
+      <article class="lesson-card">
+      <h2>
+        Decision Helper
+      </h2>
+
+      <form id="decisionForm"><label><span>1. Can the related table have more than one row for each base row?</span><select id="manyRows"><option value="">Select...</option><option value="no">No</option><option value="yes">Yes</option><option value="unsure">Unsure</option></select></label><label><span>2. Do you need all related rows, a count, or a yes/no test?</span><select id="needAll"><option value="">Select...</option><option value="no">No</option><option value="yes">Yes</option></select></label><label><span>3. Are you following Slate’s normal join path from the current base?</span><select id="normalPath"><option value="">Select...</option><option value="yes">Yes</option><option value="no">No</option><option value="unsure">Unsure</option></select></label><button id="runDecision" type="button">Recommend Approach</button></form>
+
+      <div aria-live="polite" class="result-box" id="decisionResult">
+      </div>
+      </article>
+      </section>
+
+      <section class="scenario-section">
+      <h2>
+        Practice Scenarios
+      </h2>
+
+      <div class="scenario-grid">
+        <button class="scenario-card" data-answer="Use a base join. Application to Person is usually one row per application when you only need the related person record."><strong>Scenario A</strong><span>Base: Application</span><span>Need: Person Name</span></button><button class="scenario-card" data-answer="Use a subquery export or filter. A person can have many event registrations, so a base join may only return one matching row."><strong>Scenario B</strong><span>Base: Person</span><span>Need: Count of event registrations</span></button><button class="scenario-card" data-answer="Use a subquery filter. If you need to know whether any application exists, this is a one-to-many evaluation problem."><strong>Scenario C</strong><span>Base: Person</span><span>Need: Has at least one application?</span></button><button class="scenario-card" data-answer="Use a subquery export if you need the latest related item. One-to-many relationships require extra logic when choosing one record like latest or earliest."><strong>Scenario D</strong><span>Base: Person</span><span>Need: Latest form submission date</span></button><button class="scenario-card" data-answer="Probably use a dependent subquery first. Independent subqueries are usually only needed when the data is not reachable through Slate's normal join path."><strong>Scenario E</strong><span>Base: Application</span><span>Need: Related data through a standard join path</span></button>
+      </div>
+
+      <div class="result-box" id="scenarioAnswer">
+      </div>
+      </section>
+
+      <section class="reference-section">
+      <h2>
+        Base Join vs Subquery
+      </h2>
+
+      <table class="guide-table">
+        <thead>
+          <tr>
+            <th>Use Case</th>
+            <th>Recommended Tool</th>
+            <th>Why</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Export a single related person field</td>
+            <td>Base Join</td>
+            <td>Keeps one row per base record when relationship is effectively one-to-one for the use case.</td>
+          </tr>
+          <tr>
+            <td>Check whether any related row exists</td>
+            <td>Subquery Filter</td>
+            <td>Looks across all related rows.</td>
+          </tr>
+          <tr>
+            <td>Count related rows</td>
+            <td>Subquery Export</td>
+            <td>Base joins do not count all children reliably in one-to-many contexts.</td>
+          </tr>
+          <tr>
+            <td>Find latest or earliest related row</td>
+            <td>Subquery Export</td>
+            <td>Requires evaluating multiple related records.</td>
+          </tr>
+          <tr>
+            <td>Reach unrelated or separately based data</td>
+            <td>Independent Subquery</td>
+            <td>Use only if the normal join path does not solve it.</td>
+          </tr>
+        </tbody>
+      </table>
+      </section>
+    </div>
+    CSS
+    <style type="text/css">.cj-training-portal {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 20px 48px;
+    font-family: Arial, sans-serif;
+    color: #1f2937;
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #0f4c81, #2563eb);
+    color: #fff;
+    padding: 28px;
+    border-radius: 14px;
+    margin-bottom: 24px;
+  }
+
+  .hero h1 {
+    margin: 0 0 8px;
+    font-size: 2rem;
+  }
+
+  .lesson-grid,
+  .scenario-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+  }
+
+  .lesson-card,
+  .scenario-card,
+  .reference-section {
+    background: #fff;
+    border: 1px solid #dbe3ee;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  }
+
+  .lesson-card h2,
+  .scenario-section h2,
+  .reference-section h2 {
+    margin-top: 0;
+  }
+
+  .lesson-card ul {
+    padding-left: 18px;
+    margin-bottom: 0;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 14px;
+  }
+
+  label span {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  select,
+  button {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    font-size: 14px;
+  }
+
+  #runDecision {
+    background: #2563eb;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-weight: 700;
+    margin-top: 8px;
+  }
+
+  #runDecision:hover,
+  .scenario-card:hover {
+    filter: brightness(0.98);
+  }
+
+  .result-box {
+    margin-top: 14px;
+    padding: 14px;
+    background: #eff6ff;
+    border-left: 4px solid #2563eb;
+    border-radius: 8px;
+    min-height: 24px;
+  }
+
+  .scenario-card {
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .scenario-card strong,
+  .scenario-card span {
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .guide-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+  }
+
+  .guide-table th,
+  .guide-table td {
+    border: 1px solid #dbe3ee;
+    padding: 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .guide-table th {
+    background: #f8fafc;
+  }
+
+  .scenario-section,
+  .reference-section {
+    margin-top: 24px;
+  }
+    </style>
+    JavaScript <script>(function () {
+    const decisionButton = document.getElementById('runDecision');
+    const resultBox = document.getElementById('decisionResult');
+    const scenarioAnswer = document.getElementById('scenarioAnswer');
+
+    function getRecommendation(manyRows, needAll, normalPath) {
+      if (!manyRows || !needAll || !normalPath) {
+        return "Please answer all three questions first.";
+      }
+
+      if (manyRows === "no" && needAll === "no") {
+        return "Recommendation: Use a base join. This looks like a one-to-one or many-to-one case where one row should remain one row.";
+      }
+
+      if ((manyRows === "yes" || manyRows === "unsure") && needAll === "yes" && normalPath === "yes") {
+        return "Recommendation: Use a dependent subquery. This is a one-to-many situation where you need to evaluate all related rows through Slate's normal join path.";
+      }
+
+      if ((manyRows === "yes" || manyRows === "unsure") && needAll === "yes" && normalPath === "no") {
+        return "Recommendation: Consider an independent subquery, but only if the data cannot be reached through the normal join path.";
+      }
+
+      if (manyRows === "yes" && needAll === "no") {
+        return "Recommendation: Be careful. A base join may return only one matching related row. If your logic depends on all related rows, use a subquery instead.";
+      }
+
+      if (manyRows === "unsure") {
+        return "Recommendation: Assume one-to-many until proven otherwise. Test with records that clearly have multiple related rows.";
+      }
+
+      return "Recommendation: Start with a dependent subquery if there is any doubt about one-to-many behavior.";
+    }
+
+    decisionButton.addEventListener('click', function () {
+      const manyRows = document.getElementById('manyRows').value;
+      const needAll = document.getElementById('needAll').value;
+      const normalPath = document.getElementById('normalPath').value;
+
+      resultBox.textContent = getRecommendation(manyRows, needAll, normalPath);
+    });
+
+    document.querySelectorAll('.scenario-card').forEach(function (card) {
+      card.addEventListener('click', function () {
+        scenarioAnswer.textContent = card.getAttribute('data-answer');
+      });
+    });
+  })();</script>
+  </body>
+</html>
